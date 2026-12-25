@@ -57,8 +57,9 @@ h2{font-size:clamp(42px,6.2vw,114px);line-height:1}
 
 .head{position:fixed;inset:0 0 auto;z-index:60;display:flex;align-items:center;justify-content:space-between;padding:16px var(--gut);transition:transform .6s var(--ease),background .4s,color .4s;color:var(--paper)}
 .head.hide{transform:translateY(-105%)}.head.hide:focus-within{transform:none}
-/* iPhone Safari fills the clock area with the colour of anything fixed at the top, even off screen. Once hidden, the header has no colour, so the page shows there */
-html:not(.fine) .head.hide:not(.open){background:none!important;visibility:hidden;transition:transform .6s var(--ease),background 0s .6s,visibility 0s .6s}
+/* iPhone Safari keeps the clock area in the colour of a <header> even while it is invisible, and lets go only when it is display:none */
+html:not(.fine) .head{transition:transform .6s var(--ease),background .4s,color .4s,display .6s allow-discrete}html:not(.fine) .head.hide:not(.open){display:none}
+@starting-style{html:not(.fine) .head{transform:translateY(-105%)}}
 .head[data-theme=light],.head[data-theme=mint]{color:var(--ink)}
 .head:after{content:"";position:absolute;inset:auto 0 0;height:1px;background:currentColor;opacity:0}.head.solid:after{opacity:.1}.head.solid{background:var(--ink)}.head.solid[data-theme=light]{background:var(--paper)}.head.solid[data-theme=mint]{background:var(--mint)}
 .logo{display:flex;align-items:center;gap:11px;font-weight:600;font-size:20px;letter-spacing:-.04em}.logo .mark{height:30px;color:var(--mint)}.head:not([data-theme=dark]) .mark{color:inherit}
@@ -158,6 +159,8 @@ h1{font-size:clamp(52px,7.5vw,138px);line-height:.98;margin:26px 0 30px}
 .ba h3{font-size:18px;font-weight:500;letter-spacing:-.02em}.ba li>div>span{opacity:.65;font-size:14px}.ba .tlink{display:flex;width:max-content;margin-top:18px}
 .ba del{font-size:clamp(16px,1.35vw,24px);line-height:1.35;color:#98a39d}.ba ins{display:block;margin-top:12px;text-decoration:none;font-size:clamp(25px,min(3vw,5.2vh),58px);line-height:1.1;letter-spacing:-.04em;text-wrap:balance}
 .pin{height:560vh;height:560svh;padding-block:0}.pin .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:clip;border-radius:inherit}
+/* Same reason: Safari ignores a sticky box that is taller than the screen, so an empty border makes it taller without moving anything */
+html:not(.fine) .pin .stage{height:calc(100svh + 30vh);border-bottom:30vh solid transparent;margin-bottom:-30vh}
 .pin .dots{display:block}.pin .intro{position:absolute;inset:clamp(110px,16vh,190px) 0 auto;opacity:var(--intro,1)}.pin .ring{display:block;position:absolute;left:50%;top:0;width:0;height:0}
 .ring img{position:absolute;left:0;top:0;max-width:none;object-fit:cover;border-radius:clamp(10px,1.4vw,22px);visibility:hidden;backface-visibility:visible}
 .pin .cnt{display:flex;padding-right:.04em;position:absolute;right:var(--gut);bottom:clamp(28px,5vh,56px);height:1em;font-size:clamp(64px,8vw,150px);line-height:1;letter-spacing:-.05em;overflow:clip;opacity:var(--intro,1);font-variant-numeric:tabular-nums}.cnt span{display:block;height:1em}.cnt b{display:block;font-weight:400;white-space:pre}.cnt i{font-style:normal;font-size:.28em;color:var(--mint);margin-left:.4em}
