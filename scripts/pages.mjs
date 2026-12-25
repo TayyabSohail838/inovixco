@@ -52,7 +52,7 @@ ${closing}`
   /* Services: names and tags come from the home page list */
   const list = [...cut('<ul class="srv">', '</ul>').matchAll(/<h3>(.*?)<\/h3><span class="tags">(.*?)<\/span><i/g)]
   if (list.length !== services.length) throw new Error('Service lists do not match')
-  const svc = hero('Services', ['Eight services,', 'one small team'], "Apps, web apps, custom products and AI, designed around what your business needs instead of what's off the shelf.") + `
+  const svc = hero('Services', ['Eight services,', 'one team'], "Apps, web apps, custom products and AI, designed around what your business needs instead of what's off the shelf.") + `
 <section class="sheet light" data-head="light"><div class="wrap"><p class="label">What we do</p>
 <div class="svcs">${services.map(([slug, text, used], i) => `<article id="${slug}"><span class="num">0${i + 1}</span><h2>${list[i][1].replace('<br>', ' ')}</h2><div class="fade"><p>${text}</p><div class="tags">${list[i][2]}</div>${used.length ? `<p class="used"><span class="small">See it in</span>${used.map(s => { const p = projects.find(p => p.slug === s); return `<a href="/portfolio/${s}">${p.name}</a>` }).join('')}</p>` : ''}</div></article>`).join('')}</div></div></section>
 <section class="sheet dark how" data-head="dark"><div class="wrap"><p class="label">How we work</p><h2 class="split-t gap">Five steps, and you<br>see every <span class="nb">one<em class="dot">.</em></span></h2>
@@ -96,7 +96,7 @@ ${cut('<section class="sheet mint contact"', '</section>')}
 
   const pages = [
     ['about', 'About', 'A small team in Faisalabad, Pakistan that designs, builds and supports custom AI and software for growing businesses.', about, '/about'],
-    ['services', 'Services', 'Forward Deployed AI, agentic AI and chatbots, automation, apps, websites, custom products, UI/UX design and support from one small team.', svc, '/services'],
+    ['services', 'Services', 'Forward Deployed AI, agentic AI and chatbots, automation, apps, websites, custom products, UI/UX design and support from one team.', svc, '/services'],
     ['portfolio', 'Work', 'Seven live products from Inovix & Co, plus one prototype, in energy, textiles, education, wellbeing and transport.', work, '/portfolio'],
     ['contact', 'Contact', "Tell Inovix & Co about your project. Share a few details and we'll get back to you.", contact, '/contact'],
     ...projects.map((p, i) => [`portfolio/${p.slug}`, p.name, p.summary, study(p, i), '/portfolio']),

@@ -38,7 +38,8 @@ void main() {
 }`
 
 function build() {
-  const bin = atob(LAND), out = [], rnd = () => Math.random() - 0.5
+  const bin = atob(LAND), out = new Float32Array(68000 * 10), rnd = () => Math.random() - 0.5
+  let n = 0
   const isLand = (lat, lon) => {
     const i = Math.min(179, Math.floor(90 - lat)) * 360 + Math.min(359, Math.floor(lon + 180))
     return !!(bin.charCodeAt(i >> 3) & (1 << (i & 7)))
@@ -55,14 +56,16 @@ function build() {
       const k = (1 + rnd() * 0.015) / Math.hypot(x, y, z)
       // Site mint to near white on land, deep mint at sea
       const t = 0.55 * (y + 1) / 2 + 0.25 * Math.random()
-      const c = land ? [0.16 + 0.76 * t, 0.74 + 0.26 * t, 0.62 + 0.34 * t] : [0.07, 0.42, 0.34]
       const a = Math.random() * 6.283, u = rnd() * 2, s = Math.sqrt(1 - u * u)
-      out.push(x * k, y * k, z * k, ...c, s * Math.cos(a), s * Math.sin(a), u, Math.random())
+      out[n] = x * k; out[n + 1] = y * k; out[n + 2] = z * k
+      out[n + 3] = land ? 0.16 + 0.76 * t : 0.07; out[n + 4] = land ? 0.74 + 0.26 * t : 0.42; out[n + 5] = land ? 0.62 + 0.34 * t : 0.34
+      out[n + 6] = s * Math.cos(a); out[n + 7] = s * Math.sin(a); out[n + 8] = u; out[n + 9] = Math.random()
+      n += 10
     }
   }
   sample(60000, true)
   sample(8000, false)
-  return new Float32Array(out)
+  return out.subarray(0, n)
 }
 
 // Rx(TILT) * Rz(AXIS) * Ry(spin), column by column

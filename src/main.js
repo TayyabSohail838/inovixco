@@ -125,7 +125,7 @@ $$('.dots').forEach(cv => {
     if (!mouse.moved || !fine) { const y = +cv.dataset.y; tx = w * (y ? 0.68 + 0.26 * Math.cos(time * 0.5) : 0.5 + 0.34 * Math.cos(time * 0.5)); ty = h * (y ? y + 0.1 * Math.sin(time * 0.8) : 0.62 + 0.2 * Math.sin(time * 0.8)) }
     bx += (tx - bx) * 0.09; by += (ty - by) * 0.09
     ctx.clearRect(0, 0, w, h)
-    const R = Math.min(88, w * 0.16), top = h * 0.7
+    const R = Math.min(88, w * 0.16, h * 0.14), top = h * 0.7
     const base = new Path2D(), hot = [new Path2D(), new Path2D(), new Path2D()]
     // Only visit cells near the head or still fading, not the whole grid
     const x0 = Math.max(0, Math.floor((bx - R * 1.1) / G)), x1 = Math.min(cols - 1, Math.ceil((bx + R * 1.1) / G))
@@ -178,17 +178,30 @@ if (orb) import('./globe.js').then(({ default: globe, energy }) => {
   })
 }).catch(() => orb.closest('.orbit')?.remove())
 
+/* ---------- industry drawings ---------- */
+near($('.ind'), async () => {
+  const { default: sketch } = await import('./industry.js')
+  const frames = $$('.ind [data-scene]').map(li => sketch(li, calm))
+  if (calm) return
+  let live = false, ms = 0
+  new IntersectionObserver(([e]) => { live = e.isIntersecting }).observe($('.ind'))
+  gsap.ticker.add((t, dt, n) => { ms += dt; if (n % 2) return; if (live) frames.forEach(f => f(ms)); ms = 0 })
+})
+
 /* ---------- cursor ---------- */
 if (fine) {
   const b = $('.cursor b'), ring = $('.cursor i'), bub = $('.bubble'), cur = $('.cursor'), word = $('span', bub)
   gsap.set([b, ring, bub], { x: -100, y: -100 })
   const to = (el, d) => [gsap.quickTo(el, 'x', { duration: d, ease: 'power3' }), gsap.quickTo(el, 'y', { duration: d, ease: 'power3' })]
-  const all = [to(b, 0.08), to(ring, 0.45), to(bub, 0.35)]
+  const all = [[gsap.quickSetter(b, 'x', 'px'), gsap.quickSetter(b, 'y', 'px')], to(ring, 0.28), to(bub, 0.3)] // the dot sits exactly on the pointer
+  let over
   const label = target => {
+    if (target === over) return
+    over = target
     const t = target?.closest?.('[data-cursor]')
     if (t && word.textContent !== t.dataset.cursor) word.textContent = t.dataset.cursor
     bub.classList.toggle('on', !!t)
-    cur.style.opacity = t ? 0 : 1
+    cur.classList.toggle('off', !!t)
     cur.classList.toggle('link', !!target?.closest?.('a, button, label, summary'))
   }
   addEventListener('pointermove', e => { all.forEach(([x, y]) => { x(e.clientX); y(e.clientY) }); label(e.target) }, { passive: true })
@@ -212,25 +225,16 @@ $$('.qa button').forEach(b => b.addEventListener('click', () => {
   b.setAttribute('aria-expanded', open)
 }))
 
-/* ---------- slider ---------- */
-if ($('.slider')) {
-  const track = $('.track'), slider = $('.slider'), figs = $$('figure'), n = figs.length
-  let i = 0
-  const w = () => figs[0].offsetWidth
-  const go = k => {
-    i = gsap.utils.clamp(0, n - 1, k)
-    gsap.to(track, { x: -i * w(), duration: calm ? 0 : 0.9, ease: 'power4.out', overwrite: true })
-    $('.prog b').style.transform = `scaleX(${(i + 1) / n})`
-    $('.count').textContent = `0${i + 1} / 0${n}`
-  }
-  near(slider, async () => (await loadDrag()).create(track, {
-    type: 'x', trigger: slider, edgeResistance: 0.8, cursor: 'grab', activeCursor: 'grabbing',
-    onDragEnd() { const d = this.x + i * w(); go(Math.abs(d) > 60 ? i - Math.sign(d) : i) },
-  }))
-  $('.prev').onclick = () => go(i - 1)
-  $('.next').onclick = () => go(i + 1)
-  slider.addEventListener('keydown', e => { if (e.key === 'ArrowRight') go(i + 1); if (e.key === 'ArrowLeft') go(i - 1) })
-  addEventListener('resize', () => gsap.set(track, { x: -i * w() }))
+/* ---------- ring of projects ---------- */
+const words = $('.words')
+if (words && !calm) {
+  words.classList.add('pin')
+  near(words, async () => {
+    const frame = (await import('./ring.js')).default(words, y => glide(y))
+    let live = false
+    new IntersectionObserver(([e]) => { live = e.isIntersecting }).observe(words)
+    gsap.ticker.add((t, dt) => live && frame(dt))
+  })
 }
 
 /* ---------- contact ---------- */
@@ -267,7 +271,10 @@ $('form')?.addEventListener('submit', async e => {
 // The mark rises in CSS, so it plays while this script loads. The rest of the page is built in the still moment after it.
 const quick = root.classList.contains('quick') // arriving from another page of this site: no logo
 const rise = quick ? [] : $('.loader .mark').getAnimations().map(a => a.finished.catch(() => {}))
-if (!calm) Promise.all([document.fonts.load('16px "Geist Variable"').catch(() => {}), ...rise]).then(() => {
+if (!calm) Promise.all([document.fonts.load('16px "Geist Variable"').catch(() => {}), ...rise]).then(async () => {
+  // Everything below is one short step at a time, so a slower phone never freezes
+  const breathe = () => new Promise(r => setTimeout(r))
+  for (const s of sheets) { s.classList.add('up'); s.offsetTop; await breathe() }
   root.classList.remove('hold')
   $('.loader').style.animation = 'none'
   measure()
@@ -316,6 +323,7 @@ if (!calm) Promise.all([document.fonts.load('16px "Geist Variable"').catch(() =>
     gsap.delayedCall(1.4, next)
   }
 
+  await breathe()
   // Stacked sheets: each section slides over a slower, darkening one
   sheets.forEach((s, i) => {
     s.style.zIndex = i + 1
@@ -323,6 +331,7 @@ if (!calm) Promise.all([document.fonts.load('16px "Geist Variable"').catch(() =>
     gsap.to(s, { y: () => innerHeight * 0.24, '--shade': 0.45, ease: 'none', scrollTrigger: { trigger: sheets[i + 1], start: 'clamp(top bottom)', end: 'top top', scrub: true, invalidateOnRefresh: true, onToggle: t => s.classList.toggle('moving', t.isActive) } })
   })
 
+  await breathe()
   // Headlines rise out of their line, letter by letter
   // Split only when a headline is a screen away: doing all of them up front froze slower phones
   $$('.split-t').forEach(el => near(el, () => {
@@ -339,6 +348,7 @@ if (!calm) Promise.all([document.fonts.load('16px "Geist Variable"').catch(() =>
   }))
   $$('.fade').forEach(el => gsap.from(el, { autoAlpha: 0, y: 24, duration: 0.9, ease: 'power3.out', clearProps: 'transform,opacity,visibility', scrollTrigger: { trigger: el, start: 'top 90%', once: true } }))
 
+  await breathe()
   // Text that fills in as you scroll
   const has = (s, fn) => $(s) && fn()
   has('.statement', () => {
@@ -347,6 +357,7 @@ if (!calm) Promise.all([document.fonts.load('16px "Geist Variable"').catch(() =>
   })
   has('.build', () => gsap.fromTo('.build span', { opacity: 0.2 }, { opacity: 1, stagger: 0.15, duration: 0.2, ease: 'none', scrollTrigger: { trigger: '.build', start: 'top 78%', end: 'bottom 50%', scrub: 0.4 } }))
 
+  await breathe()
   // Services
   has('.srv', () => gsap.from('.srv h3', { opacity: 0, x: -30, duration: 0.8, stagger: 0.08, ease: 'power3.out', scrollTrigger: { trigger: '.srv', start: 'top 85%', once: true } }))
   if (fine && $('.srv')) {
@@ -365,6 +376,7 @@ if (!calm) Promise.all([document.fonts.load('16px "Geist Variable"').catch(() =>
     ScrollTrigger.create({ trigger: list, start: 'top bottom', end: 'bottom 35%', onLeave: () => show(false) })
   }
 
+  await breathe()
   // Work
   $$('.card').forEach((c, i) => {
     // The picture grows to full size as it scrolls in, anchored to its caption
@@ -374,22 +386,26 @@ if (!calm) Promise.all([document.fonts.load('16px "Geist Variable"').catch(() =>
 
   $$('.shot').forEach(s => gsap.fromTo($('img', s), { yPercent: -10 }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: s, start: 'top bottom', end: 'bottom top', scrub: true } }))
 
+  await breathe()
   // Process
   has('.steps', () => {
   const tl = gsap.timeline({ scrollTrigger: { trigger: '.steps', start: 'top 80%', end: 'top 38%', scrub: 0.5 } })
   tl.fromTo('.line b', { scaleX: 0 }, { scaleX: 1, duration: 5, ease: 'none' })
   $$('.steps li').forEach((li, i) => tl.fromTo(li, { opacity: 0.2 }, { opacity: 1, duration: 0.8 }, i))
   })
+  await breathe()
   // Ways to work together: cards grow to full size as they scroll in, like the pictures in Selected work
   // Positions come from the grid, because a card's own box changes while it grows
   $$('.ways:not(.plain) > *').forEach((c, i) => {
     const g = c.parentNode, at = k => c.offsetTop - g.offsetTop + c.offsetHeight * k
     gsap.fromTo(c, { scale: 0.6 }, { scale: 1, ease: 'none', transformOrigin: () => innerWidth > 900 ? (i % 2 ? '100% 100%' : '0% 100%') : '50% 100%', scrollTrigger: { trigger: g, start: () => `top+=${at(0)} bottom`, end: () => `top+=${at(0.5)} 55%`, scrub: 0.4, invalidateOnRefresh: true } })
   })
+  await breathe()
   for (const g of ['.ways.plain', '.people', '.feats', '.info']) has(g, () => gsap.from(`${g} > *`, { autoAlpha: 0, y: 50, clearProps: 'all', duration: 0.9, stagger: 0.14, ease: 'power3.out', scrollTrigger: { trigger: g, start: 'top 84%', once: true } }))
   has('.trio', () => gsap.from('.trio article', { autoAlpha: 0, y: 60, duration: 1, stagger: 0.16, ease: 'power3.out', scrollTrigger: { trigger: '.trio', start: 'top 82%', once: true } }))
   $$('.draw').forEach(d => { const l = d.getTotalLength(); gsap.fromTo(d, { strokeDasharray: l, strokeDashoffset: l }, { strokeDashoffset: 0, duration: 2, ease: 'power2.inOut', scrollTrigger: { trigger: '.trio', start: 'top 60%', once: true } }) })
 
+  await breathe()
   // Oversized lines slide past each other
   has('.big', () => {
   const [b1, b2] = $$('.big > span'), slide = { trigger: '.big', start: 'top bottom', end: 'bottom 5%', scrub: 0.5, invalidateOnRefresh: true }
@@ -400,10 +416,12 @@ if (!calm) Promise.all([document.fonts.load('16px "Geist Variable"').catch(() =>
   has('.ind', () => gsap.from('.ind li', { autoAlpha: 0, duration: 0.7, stagger: 0.07, scrollTrigger: { trigger: '.ind', start: 'top 84%', once: true } }))
   has('form', () => gsap.from('form', { y: 90, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: 'form', start: 'top 95%', once: true } }))
 
+  await breathe()
   // Footer wordmark
   if (fine) near($('.word'), loadDrag)
   const letters = $$('.word span')
   gsap.from(letters, { yPercent: 110, opacity: 0, duration: 1.1, stagger: 0.05, ease: 'power4.out', onComplete: armLetters, scrollTrigger: { trigger: '.word', start: 'top 92%', once: true } })
+  await breathe()
   ScrollTrigger.sort()
   ScrollTrigger.refresh()
   // The page was short while loading, so go to the saved or linked position ourselves
@@ -418,4 +436,5 @@ async function armLetters() {
   if (fine) (await loadDrag()).create('.word span', { type: 'x,y', inertia: !calm, bounds: '.foot', edgeResistance: 0.7, cursor: 'grab', activeCursor: 'grabbing' })
 }
 if (calm) near($('.word'), armLetters)
+$$('.word span').forEach(l => { l.addEventListener('pointerenter', () => l.classList.add('pop')); l.addEventListener('animationend', () => l.classList.remove('pop')) })
 $$('.word span').forEach(l => l.addEventListener('dblclick', () => gsap.to(l, { x: 0, y: 0, duration: calm ? 0 : 0.9, ease: 'elastic.out(1,.6)' })))
