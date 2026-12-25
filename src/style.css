@@ -238,7 +238,7 @@ fieldset{border:0;display:flex;flex-wrap:wrap;gap:6px}legend{margin-bottom:8px}.
 }
 @media(max-width:900px) and (min-height:521px),(max-width:599px){.ba li{grid-template-columns:minmax(0,1fr);gap:14px}.pin .ba li>div{display:grid;grid-template-columns:1fr auto;align-items:center}.pin .ba .tlink{margin:0;grid-area:1/2/3/3}.pin .ba p{min-height:8.4em;text-align:center}}
 /* Upright phones: the clock area already gives space above, so the header sits closer to it */
-@media(max-width:600px) and (orientation:portrait){html:not(.fine) .head{padding-block:4px 8px}}
+@media(max-width:600px) and (orientation:portrait){html:not(.fine) .head{padding-block:2px 8px}html:not(.fine) .menu{margin-block:-7px}.hero:has(.globe){padding-top:92px}}
 /* A phone on its side: the open menu stays clear of the header */
 @media(max-width:900px) and (max-height:480px){.head nav{padding-top:68px;gap:6px;font-size:min(34px,10vh)}}
 @media(max-width:480px){.two{grid-template-columns:1fr}.ind li{min-height:calc(13vw + 134px)}.ind canvas{top:48px;width:70%}h2{font-size:clamp(36px,11.4vw,42px)}}
