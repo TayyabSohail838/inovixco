@@ -247,4 +247,6 @@ fieldset{border:0;display:flex;flex-wrap:wrap;gap:6px}legend{margin-bottom:8px}.
 .trio article{display:grid;grid-template-columns:240px 1fr;column-gap:28px;align-content:center}.trio .illo{grid-row:1/3}.trio h3{align-self:end;margin-top:0}
 .ways{grid-template-columns:repeat(3,1fr)}.ways article{padding:20px}
 }
+/* The longest changing word (AI agents) must fit on the first line, or the page jumps each time it appears */
+@media(max-width:430px){.hero:has(.globe) h1{font-size:calc((100vw - 40px)/7.5)}}
 @media(max-width:400px){h1{font-size:13.2vw}h2{font-size:10.6vw}}
