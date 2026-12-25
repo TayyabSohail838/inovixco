@@ -185,7 +185,7 @@ fieldset{border:0;display:flex;flex-wrap:wrap;gap:6px}legend{margin-bottom:8px}.
 @media(max-width:900px){
 .split,.faq .split,.contact .split,figure{grid-template-columns:minmax(0,1fr)}.headrow{flex-direction:column;align-items:flex-start;gap:24px}.about-foot{flex-direction:column;align-items:flex-start}
 .head-cta{display:none}.menu{display:block;position:relative;z-index:2}.logo{position:relative;z-index:2}
-.head nav{position:fixed;inset:0;height:100dvh;translate:none;background:var(--ink);color:var(--paper);flex-direction:column;justify-content:center;padding:var(--pad);gap:14px;font-size:44px;font-weight:400;letter-spacing:-.045em;clip-path:inset(0 0 100%);visibility:hidden;transition:clip-path .6s var(--ease),visibility .6s}
+.head nav{position:fixed;inset:0;height:100dvh;translate:none;background:var(--ink);color:var(--paper);flex-direction:column;justify-content:center;align-items:flex-start;padding:var(--pad);gap:14px;font-size:44px;font-weight:400;letter-spacing:-.045em;clip-path:inset(0 0 100%);visibility:hidden;transition:clip-path .6s var(--ease),visibility .6s}
 .head.open{color:var(--paper)!important;background:none!important;transform:none}.head.open nav{clip-path:inset(0);visibility:visible}
 .srv a{grid-template-columns:28px 1fr auto}.tags{grid-column:2/4;grid-row:2}.circ{width:44px;height:44px}
 .grid{grid-template-columns:minmax(0,1fr)}
@@ -193,6 +193,8 @@ fieldset{border:0;display:flex;flex-wrap:wrap;gap:6px}legend{margin-bottom:8px}.
 .wallsec{display:block;padding-bottom:0}.wall-copy>*,.wall-copy p{max-width:none}.wall{position:relative;inset:auto;width:112vw;height:76vw;margin:calc(8vw + 24px) 0 0 -6vw;overflow:clip}
 .ind{grid-template-columns:1fr 1fr}.foot-top{grid-template-columns:1fr 1fr}.foot-top>div:first-child{grid-column:1/-1}.stats{gap:30px}.scroll{display:none}
 }
+/* A phone on its side: the open menu stays clear of the header */
+@media(max-width:900px) and (max-height:480px){.head nav{padding-top:68px;gap:6px;font-size:min(34px,10vh)}}
 @media(max-width:480px){.two{grid-template-columns:1fr}.ind li{min-height:130px}h2{font-size:clamp(36px,11.4vw,42px)}}
 @media(prefers-reduced-motion:reduce){*,:before,:after{animation:none!important;transition:none!important}.js .loader{display:none}}
 @media(min-width:600px) and (max-width:900px){
