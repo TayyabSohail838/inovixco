@@ -57,6 +57,8 @@ h2{font-size:clamp(42px,6.2vw,114px);line-height:1}
 
 .head{position:fixed;inset:0 0 auto;z-index:60;display:flex;align-items:center;justify-content:space-between;padding:16px var(--gut);transition:transform .6s var(--ease),background .4s,color .4s;color:var(--paper)}
 .head.hide{transform:translateY(-105%)}.head.hide:focus-within{transform:none}
+/* iPhone Safari fills the clock area with the colour of anything fixed at the top, even off screen. Once hidden, the header has no colour, so the page shows there */
+html:not(.fine) .head.hide:not(.open){background:none!important;visibility:hidden;transition:transform .6s var(--ease),background 0s .6s,visibility 0s .6s}
 .head[data-theme=light],.head[data-theme=mint]{color:var(--ink)}
 .head:after{content:"";position:absolute;inset:auto 0 0;height:1px;background:currentColor;opacity:0}.head.solid:after{opacity:.1}.head.solid{background:var(--ink)}.head.solid[data-theme=light]{background:var(--paper)}.head.solid[data-theme=mint]{background:var(--mint)}
 .logo{display:flex;align-items:center;gap:11px;font-weight:600;font-size:20px;letter-spacing:-.04em}.logo .mark{height:30px;color:var(--mint)}.head:not([data-theme=dark]) .mark{color:inherit}
@@ -223,8 +225,8 @@ fieldset{border:0;display:flex;flex-wrap:wrap;gap:6px}legend{margin-bottom:8px}.
 @media(max-width:900px){
 .split,.faq .split,.contact .split{grid-template-columns:minmax(0,1fr)}.headrow{flex-direction:column;align-items:flex-start;gap:24px}.about-foot{flex-direction:column;align-items:flex-start}
 .head-cta{display:none}.menu{display:block;position:relative;z-index:2}.logo{position:relative;z-index:2}
-.head nav{position:fixed;inset:0;height:100dvh;translate:none;background:var(--ink);color:var(--paper);flex-direction:column;justify-content:center;align-items:flex-start;padding:var(--pad);gap:14px;font-size:44px;font-weight:400;letter-spacing:-.045em;clip-path:inset(0 0 100%);visibility:hidden;transition:clip-path .6s var(--ease),visibility .6s}
-.head.open{color:var(--paper)!important;background:none!important;transform:none}.head.open nav{clip-path:inset(0);visibility:visible}
+.head nav{position:fixed;inset:0;height:100dvh;translate:none;color:var(--paper);flex-direction:column;justify-content:center;align-items:flex-start;padding:var(--pad);gap:14px;font-size:44px;font-weight:400;letter-spacing:-.045em;clip-path:inset(0 0 100%);visibility:hidden;transition:clip-path .6s var(--ease),visibility .6s,background 0s .6s}
+.head.open{color:var(--paper)!important;background:none!important;transform:none}.head.open nav{clip-path:inset(0);visibility:visible;background:var(--ink);transition-delay:0s}
 .srv a{grid-template-columns:28px 1fr auto}.tags{grid-column:2/4;grid-row:2}.circ{width:44px;height:44px}
 .grid{grid-template-columns:minmax(0,1fr)}
 .steps,.ways,.trio{grid-template-columns:1fr}.line{display:none}.steps{margin-top:32px;border-left:1px solid #ffffff24}.steps li{padding:0 0 12px 24px}.steps li:before{left:-5px;top:2px}
