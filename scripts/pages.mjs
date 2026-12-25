@@ -3,6 +3,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { services, values, team, projects } from './content.mjs'
 
+// The site's public address. If it moves, change it here and in the head of index.html
+const SITE = 'https://inovixco.vercel.app'
 const ROOT = path.resolve(import.meta.dirname, '..')
 const esc = s => s.replaceAll('&', '&amp;')
 const attr = s => esc(s).replaceAll('"', '&quot;')
@@ -67,7 +69,7 @@ ${closing}`
     return `${h.slice(0, at)}<div class="more"><p>${esc(p.summary)}</p><ul>${p.points.slice(0, 3).map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>${h.slice(at)}`
   }, cut('<div class="grid">', '\n', false))
   const work = hero('Work', ['Products we built', 'and still run'], 'Seven live products you can open and try, plus one prototype. Pick one to see the problem, what we built and how it works.') + `
-<section class="sheet light work first" data-head="light"><div class="wrap">${cards}</div></section>
+<section class="sheet light work first" data-head="light"><div class="wrap"><h2 class="sr">All products</h2>${cards}</div></section>
 ${closing}`
 
   const study = (p, i) => {
@@ -107,11 +109,16 @@ ${cut('<section class="sheet mint contact"', '</section>')}
       .replace(/(name="description" content=")[^"]*/, (_, a) => a + attr(desc)).replace(/(og:title" content=")[^"]*/, (_, a) => a + attr(`${title} | Inovix & Co`)).replace(/(og:description" content=")[^"]*/, (_, a) => a + attr(desc))
       .replace('<!doctype html>', '<!doctype html>\n<!-- Written by scripts/pages.mjs. Edit scripts/content.mjs or index.html instead. -->')
       .replaceAll('href="#contact"', 'href="/contact"').replace('href="#top" aria-label="Inovix &amp; Co, back to top"', 'href="/" aria-label="Inovix &amp; Co, home"')
+    const url = `${SITE}/${file}`
+    html = file === '404' ? html.replace(/<meta property="og:url".*/, '<meta name="robots" content="noindex">') : html.replace(`og:url" content="${SITE}/"`, `og:url" content="${url}"`).replace(`canonical" href="${SITE}/"`, `canonical" href="${url}"`)
     if (nav) html = html.replace(/<nav id="nav".*?<\/nav>/, n => n.replace(`href="${nav}"`, `href="${nav}" aria-current="page"`))
     html = html.replace('@@MAIN@@', () => main)
     const to = path.join(ROOT, `${file}.html`)
     fs.mkdirSync(path.dirname(to), { recursive: true })
     if (!fs.existsSync(to) || fs.readFileSync(to, 'utf8') !== html) fs.writeFileSync(to, html)
   }
+  const put = (f, s) => { const to = path.join(ROOT, 'public', f); if (!fs.existsSync(to) || fs.readFileSync(to, 'utf8') !== s) fs.writeFileSync(to, s) }
+  put('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', ...pages.map(([f]) => f).filter(f => f !== '404')].map(f => `<url><loc>${SITE}/${f}</loc></url>`).join('\n')}\n</urlset>\n`)
+  put('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`)
   return ['index.html', ...pages.map(([f]) => `${f}.html`)].map(f => path.join(ROOT, f))
 }
