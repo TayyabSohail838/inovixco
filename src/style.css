@@ -1,5 +1,6 @@
-@import "@fontsource-variable/geist";
-@import "@fontsource-variable/geist-mono";
+/* Only Latin letters are used, so only those files are shipped */
+@font-face{font-family:"Geist Variable";font-weight:100 900;font-display:swap;src:url(@fontsource-variable/geist/files/geist-latin-wght-normal.woff2) format("woff2-variations")}
+@font-face{font-family:"Geist Mono Variable";font-weight:100 900;font-display:swap;src:url(@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2) format("woff2-variations")}
 /* Not inherited, so scrolling a section never restyles everything inside it */
 @property --shade{syntax:"<number>";inherits:false;initial-value:0}
 :root{--ink:#111612;--paper:#f3f5f2;--mint:#3ed4b1;--r:clamp(24px,3.2vw,48px);--pad:clamp(20px,4.2vw,72px);--gut:max(var(--pad),calc((100vw - 1760px)/2 + var(--pad)));--ease:cubic-bezier(.65,.05,0,1);--mute:#5d6761;--out:cubic-bezier(.16,1,.3,1)}
@@ -97,20 +98,18 @@ h1{font-size:clamp(52px,7.5vw,138px);line-height:.98;margin:26px 0 30px}
 .line{height:1px;background:#ffffff24;margin-top:44px}.line b{display:block;height:1px;background:var(--mint);transform-origin:left}
 .steps{display:grid;grid-template-columns:repeat(5,1fr);gap:24px}.steps li{padding-top:28px;position:relative}.steps li:before{content:"";position:absolute;top:-5px;left:0;width:9px;height:9px;border-radius:50%;background:var(--mint)}
 .steps h3{font-size:clamp(24px,2.1vw,38px);margin:14px 0 12px}.steps p{font-size:15px;opacity:.72;max-width:17em}
-.ways{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:32px}.ways article{border:1px solid #ffffff1f;border-radius:20px;padding:clamp(22px,2.2vw,38px);background:#171d19}
+.ways{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:32px}.ways article{border:1px solid #ffffff1f;border-radius:20px;padding:clamp(22px,2.2vw,38px);display:flex;flex-direction:column;background:#fff;color:var(--ink)}
 /* Four ways to work sit two by two */
 @media(min-width:901px){.ways:has(>:nth-child(4)){grid-template-columns:repeat(2,1fr)}}
-.kind{color:var(--mint);font-size:14px}.ways h3{font-size:clamp(24px,2vw,36px);margin:clamp(28px,3.4vw,60px) 0 12px}.ways article>p:not(.kind){opacity:.72}.ways ul{margin-top:28px;font-size:15px}.ways li{padding:6px 0 6px 18px;position:relative}.ways li:before{content:"";position:absolute;left:0;top:15px;width:5px;height:5px;background:var(--mint)}
+.kind{color:#0b7a63;font-size:14px;transition:color .45s var(--out)}.ways h3{font-size:clamp(24px,2vw,36px);margin:clamp(28px,3.4vw,60px) 0 12px}.ways article>p:not(.kind){opacity:.72}.ways ul{margin-block:28px;font-size:15px}.ways li{padding:6px 0 6px 18px;position:relative}.ways li:before{content:"";position:absolute;left:0;top:15px;width:5px;height:5px;background:var(--mint)}
 
 /* Hover, as on plugpk.com: a colour spreads from the pointer over the card, and a soft glow follows it */
 .flood{--fill:#080b09;--over:#fff;--glow:#3ed4b166;position:relative;isolation:isolate;overflow:hidden;transition:color .45s var(--out),border-color .45s var(--out),box-shadow .45s var(--out)}
 .flood:before{content:"";position:absolute;inset:-1px;z-index:-1;background:var(--fill);clip-path:circle(0% at var(--mx,50%) var(--my,100%));transition:clip-path .7s var(--out)}
 .flood:after{content:"";position:absolute;z-index:-1;width:280px;height:280px;left:calc(var(--mx,50%) - 140px);top:calc(var(--my,50%) - 140px);border-radius:50%;background:radial-gradient(closest-side,var(--glow),transparent);opacity:0;transition:opacity .4s;pointer-events:none}
 @media(hover:hover){.flood:hover{color:var(--over)}.flood:hover:before{clip-path:circle(150% at var(--mx,50%) var(--my,100%))}.flood:hover:after{opacity:1}}
-.ways article{display:flex;flex-direction:column;background:#fff;color:var(--ink)}
-.ways .kind{color:#0b7a63;transition:color .45s var(--out)}
 .go{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:16px;font-size:15px;font-weight:500;position:relative}.go:before{content:"";position:absolute;inset:0 0 auto;height:1px;background:currentColor;opacity:.14}.go:after{content:"";position:absolute;inset:-16px -40px -40px}
-.go svg{width:20px;height:20px;transition:transform .45s var(--out),color .45s var(--out)}.ways ul{margin-bottom:28px}
+.go svg{width:20px;height:20px;transition:transform .45s var(--out),color .45s var(--out)}
 @media(hover:hover){.ways article:hover{color:#fff;border-color:#3ed4b159;box-shadow:0 30px 60px -30px #000,0 12px 24px -12px #0009}.ways article:hover .kind,.ways article:hover .go svg{color:var(--mint)}.ways article:hover .go svg{transform:translateX(4px) rotate(-45deg)}}
 
 .team{overflow:clip}.big{font-size:clamp(60px,8.3vw,152px);white-space:nowrap;line-height:1.02;letter-spacing:-.055em;margin-bottom:clamp(80px,9vw,160px)}.big>span{display:block;width:max-content}
@@ -127,7 +126,7 @@ h1{font-size:clamp(52px,7.5vw,138px);line-height:.98;margin:26px 0 30px}
 
 .industries h2{margin:28px 0 24px}.industries .lead{color:var(--mute)}
 .ind{display:grid;grid-template-columns:repeat(4,1fr);margin-top:clamp(48px,6vw,100px);border-top:1px solid #1116122b;border-left:1px solid #1116122b}
-.ind li{border:solid #1116122b;border-width:0 1px 1px 0;min-height:clamp(150px,14vw,240px);padding:20px;display:flex;flex-direction:column;justify-content:space-between;}
+.ind li{border:solid #1116122b;border-width:0 1px 1px 0;min-height:clamp(150px,14vw,240px);padding:20px;display:flex;flex-direction:column;justify-content:space-between}
 .ind h3{font-size:clamp(21px,1.7vw,32px)}.ind .cta{--fill:var(--mint);--over:var(--ink);--glow:#ffffff80;background:var(--ink);color:#fff;padding:0}@media(hover:hover){.ind .cta:hover{color:var(--ink)}}.ind .cta a{flex:1;padding:20px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}.ind svg{width:18px}
 
 .words h2{margin-top:28px}.slider{overflow:clip;margin-top:clamp(56px,7vw,120px);touch-action:pan-y}.track{display:flex;width:max-content}
