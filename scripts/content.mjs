@@ -1,10 +1,11 @@
 // Words for the inner pages. Edit here, then save: the pages are rebuilt from this file and index.html.
 export const services = [
   ['forward-deployed-ai', 'We follow forward deployed engineering. Our engineers join your team, on-site when it helps and online the rest of the time. We put AI to work in your industry, or connect it to the systems you already run, so your team keeps the tools they know.', ['fabric-defect-detection', 'parking-counter']],
-  ['ai-chatbots-agents', 'Chatbots that answer your customers around the clock, and AI agents that carry out multi-step work across your tools.', ['inoverse', 'mental-health-companion']],
+  ['agentic-ai-chatbots', 'AI agents that carry out multi-step work across your tools, and chatbots that answer your customers around the clock.', ['inoverse', 'mental-health-companion']],
   ['app-development', 'Native and cross-platform apps built for how your customers actually use their phones.', ['wattly']],
   ['web-development', 'Fast, responsive web apps and sites that scale with your business.', ['kidzlab', 'rastaa']],
-  ['custom-products', "From concept to launch: software products built around your workflow, not someone else's.", ['parking-counter', 'fabric-defect-detection']],
+  ['ai-automation', 'Repeated work that runs by itself. We connect the tools you already use, so orders, invoices, reports and data entry move along without anyone copying and pasting.', []],
+  ['custom-products',"From concept to launch: software products built around your workflow, not someone else's.", ['parking-counter', 'fabric-defect-detection']],
   ['ui-ux-design', 'Interfaces your customers understand at a glance, designed and tested before a line of code.', ['kidzlab', 'mental-health-companion']],
   ['maintenance-support', 'Monitoring, updates and fixes that keep your software fast, secure and running.', []],
 ]

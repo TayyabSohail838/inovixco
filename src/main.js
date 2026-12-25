@@ -96,7 +96,7 @@ const onScroll = () => {
     head.classList.toggle('hide', y > lastY && y > 120)
     lastY = y
   }
-  head.classList.toggle('solid', y > innerHeight * 0.6)
+  head.classList.toggle('solid', y > 40)
   let cur = sheets[0]
   sheets.forEach((s, i) => { if (tops[i] <= y + 40) cur = s })
   if (head.dataset.theme !== cur.dataset.head) head.dataset.theme = cur.dataset.head
@@ -143,13 +143,15 @@ $$('.dots').forEach(cv => {
       field[k] = f * 0.95
       if (field[k] < 0.06) { field[k] = 0; lit.delete(k) }
     }
-    const xs = []
-    for (let i = 0; i < cols; i++) { const x = i * G + 4; xs.push(Math.sin(x * 0.006 + time * 0.5) * 34 + Math.sin(x * 0.013 - time * 0.35) * 18) }
-    for (let j = Math.max(0, Math.floor((top - 60) / G)); j < rows; j++) for (let i = 0; i < cols; i++) {
-      const y = j * G + 4, s = Math.min(1.5, (y - top - xs[i]) / (h - top) * 2.2)
-      if (s > 0.25) base.rect(i * G + 4 - s, y - s, s * 2, s * 2)
+    if (cv.dataset.base) { // the home opening has the globe there instead
+      const xs = []
+      for (let i = 0; i < cols; i++) { const x = i * G + 4; xs.push(Math.sin(x * 0.006 + time * 0.5) * 34 + Math.sin(x * 0.013 - time * 0.35) * 18) }
+      for (let j = Math.max(0, Math.floor((top - 60) / G)); j < rows; j++) for (let i = 0; i < cols; i++) {
+        const y = j * G + 4, s = Math.min(1.5, (y - top - xs[i]) / (h - top) * 2.2)
+        if (s > 0.25) base.rect(i * G + 4 - s, y - s, s * 2, s * 2)
+      }
+      ctx.fillStyle = `rgba(${cv.dataset.base},.5)`; ctx.fill(base)
     }
-    ctx.fillStyle = `rgba(${cv.dataset.base},.5)`; ctx.fill(base)
     hot.forEach((p, n) => { ctx.fillStyle = `rgba(${cv.dataset.color},${[0.28, 0.6, 1][n]})`; ctx.fill(p) })
   }
   size()
@@ -158,6 +160,23 @@ $$('.dots').forEach(cv => {
   new IntersectionObserver(([e]) => { live = e.isIntersecting }).observe(cv)
   gsap.ticker.add((t, dt, n) => live && !covered && (fine || n % 2) && paint(t))
 })
+
+/* ---------- globe ---------- */
+const orb = $('.globe canvas')
+if (orb) import('./globe.js').then(({ default: globe, energy }) => {
+  const frame = globe(orb, { still: calm, mouse })
+  if (!frame) return orb.closest('.orbit').remove() // no WebGL: the opening goes back to headline only
+  const flow = energy($('.energy'), calm)
+  if (calm) return orb.classList.add('on')
+  let live = false, skipped = 0
+  new IntersectionObserver(([e]) => { live = e.isIntersecting }).observe(orb)
+  gsap.ticker.add((t, dt, n) => {
+    skipped += dt
+    if (!live || covered || (!fine && n % 2)) return
+    orb.classList.add('on')
+    frame(skipped, fine && mouse.moved); flow(skipped); skipped = 0
+  })
+}).catch(() => orb.closest('.orbit')?.remove())
 
 /* ---------- cursor ---------- */
 if (fine) {
@@ -264,7 +283,7 @@ if (!calm) Promise.all([document.fonts.load('16px "Geist Variable"').catch(() =>
   lenis.stop()
   const mk = $('.loader .mark')
   gsap.set('.h-in', { yPercent: 120, y: 0 })
-  gsap.set('.hero .label, .hero-sub, .hero-cta, .stats', { autoAlpha: 0, y: 18 })
+  gsap.set('.hero .label, .hero-sub, .hero-cta, .orbit li p', { autoAlpha: 0, y: 18 })
   gsap.set(head, { autoAlpha: 0 })
   root.classList.remove('boot')
   const intro = gsap.timeline({ paused: true, onComplete: swapWords })
@@ -275,7 +294,7 @@ if (!calm) Promise.all([document.fonts.load('16px "Geist Variable"').catch(() =>
     .to('.h-in', { yPercent: 0, duration: 1, ease: 'power4.out', stagger: 0.09 }, '<.45')
     .add(() => { $('.loader').remove(); lenis.start() }, '<.6')
     .to(head, { autoAlpha: 1, duration: 0.5, clearProps: 'opacity,visibility' }, '<')
-    .to('.hero .label, .hero-sub, .hero-cta, .stats', { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.09, ease: 'power3.out' }, '<')
+    .to('.hero .label, .hero-sub, .hero-cta, .orbit li p', { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.09, ease: 'power3.out' }, '<')
 
   function swapWords() {
     const box = $('.swap')
@@ -361,7 +380,13 @@ if (!calm) Promise.all([document.fonts.load('16px "Geist Variable"').catch(() =>
   tl.fromTo('.line b', { scaleX: 0 }, { scaleX: 1, duration: 5, ease: 'none' })
   $$('.steps li').forEach((li, i) => tl.fromTo(li, { opacity: 0.2 }, { opacity: 1, duration: 0.8 }, i))
   })
-  for (const g of ['.ways', '.people', '.feats', '.info']) has(g, () => gsap.from(`${g} > *`, { autoAlpha: 0, y: 50, clearProps: 'all', duration: 0.9, stagger: 0.14, ease: 'power3.out', scrollTrigger: { trigger: g, start: 'top 84%', once: true } }))
+  // Ways to work together: cards grow to full size as they scroll in, like the pictures in Selected work
+  // Positions come from the grid, because a card's own box changes while it grows
+  $$('.ways:not(.plain) > *').forEach((c, i) => {
+    const g = c.parentNode, at = k => c.offsetTop - g.offsetTop + c.offsetHeight * k
+    gsap.fromTo(c, { scale: 0.6 }, { scale: 1, ease: 'none', transformOrigin: () => innerWidth > 900 ? (i % 2 ? '100% 100%' : '0% 100%') : '50% 100%', scrollTrigger: { trigger: g, start: () => `top+=${at(0)} bottom`, end: () => `top+=${at(0.5)} 55%`, scrub: 0.4, invalidateOnRefresh: true } })
+  })
+  for (const g of ['.ways.plain', '.people', '.feats', '.info']) has(g, () => gsap.from(`${g} > *`, { autoAlpha: 0, y: 50, clearProps: 'all', duration: 0.9, stagger: 0.14, ease: 'power3.out', scrollTrigger: { trigger: g, start: 'top 84%', once: true } }))
   has('.trio', () => gsap.from('.trio article', { autoAlpha: 0, y: 60, duration: 1, stagger: 0.16, ease: 'power3.out', scrollTrigger: { trigger: '.trio', start: 'top 82%', once: true } }))
   $$('.draw').forEach(d => { const l = d.getTotalLength(); gsap.fromTo(d, { strokeDasharray: l, strokeDashoffset: l }, { strokeDashoffset: 0, duration: 2, ease: 'power2.inOut', scrollTrigger: { trigger: '.trio', start: 'top 60%', once: true } }) })
 

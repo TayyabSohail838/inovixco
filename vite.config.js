@@ -6,7 +6,10 @@ const input = generate()
 const pages = {
   name: 'pages',
   configureServer(server) {
-    server.watcher.on('change', f => { if (f.replaceAll('\\', '/') === input[0].replaceAll('\\', '/')) generate() })
+    server.watcher.on('change', f => { if (f.replaceAll('\\', '/') !== input[0].replaceAll('\\', '/')) return
+      // A half-finished edit should not stop the local site: say what is wrong and wait for the next save
+      try { generate() } catch (e) { server.config.logger.error(`Inner pages not rebuilt: ${e.message}`) }
+    })
   },
 }
 
